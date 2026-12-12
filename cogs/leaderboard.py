@@ -198,7 +198,7 @@ class Leaderboard(commands.Cog):
     @tasks.loop(time=POST_TIME)
     async def daily_leaderboard(self):
         await self.update_leaderboard()
-        subscribed_channels = await database.get_suscribed_channels()
+        subscribed_channels = await database.get_subscribed_channels()
         for guild in subscribed_channels:
             try:
                 leaderboard_content = await _build_leaderboard(guild[0])

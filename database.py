@@ -2,9 +2,11 @@ import asyncio
 
 import aiosqlite
 
+HEXTECH_DB = "hextech.db"
+
 
 async def init_db():
-    async with aiosqlite.connect("hextech.db") as db:
+    async with aiosqlite.connect(HEXTECH_DB) as db:
         await db.execute(
             """CREATE TABLE IF NOT EXISTS players(
             puuid TEXT PRIMARY KEY,
@@ -52,7 +54,7 @@ async def init_db():
 
 
 async def get_player(game_name, tag_line):
-    async with aiosqlite.connect("hextech.db") as db:
+    async with aiosqlite.connect(HEXTECH_DB) as db:
         data = (game_name, tag_line)
         cursor = await db.execute(
             """SELECT puuid, game_name, tag_line
@@ -69,7 +71,7 @@ async def get_player(game_name, tag_line):
 
 async def upsert_player(puuid, game_name, tag_line):
     data = (puuid, game_name, tag_line)
-    async with aiosqlite.connect("hextech.db") as db:
+    async with aiosqlite.connect(HEXTECH_DB) as db:
         await db.execute(
             """INSERT INTO players (puuid, game_name, tag_line)
             VALUES(?, ?, ?)
@@ -84,7 +86,7 @@ async def upsert_player(puuid, game_name, tag_line):
 
 async def update_player_discord_owner(puuid, discord_id):
     data = (discord_id, puuid)
-    async with aiosqlite.connect("hextech.db") as db:
+    async with aiosqlite.connect(HEXTECH_DB) as db:
         await db.execute(
             """UPDATE players
             SET discord_id = ?
@@ -96,7 +98,7 @@ async def update_player_discord_owner(puuid, discord_id):
 
 
 async def get_rank(puuid, queue_type, stale_check=True):
-    async with aiosqlite.connect("hextech.db") as db:
+    async with aiosqlite.connect(HEXTECH_DB) as db:
         data = (puuid, queue_type)
         query = """SELECT tier, rank, league_points
                     FROM ranks
@@ -116,7 +118,7 @@ async def get_rank(puuid, queue_type, stale_check=True):
 
 async def upsert_rank(puuid, queue_type, tier, rank, league_points):
     data = (puuid, queue_type, tier, rank, league_points)
-    async with aiosqlite.connect("hextech.db") as db:
+    async with aiosqlite.connect(HEXTECH_DB) as db:
         await db.execute(
             """INSERT INTO ranks (puuid, queue_type, tier, rank, league_points)
             VALUES(?, ?, ?, ?, ?)
@@ -133,7 +135,7 @@ async def upsert_rank(puuid, queue_type, tier, rank, league_points):
 
 async def insert_rank_history(puuid, queue_type, tier, rank, league_points):
     data = (puuid, queue_type, tier, rank, league_points)
-    async with aiosqlite.connect("hextech.db") as db:
+    async with aiosqlite.connect(HEXTECH_DB) as db:
         await db.execute(
             """INSERT INTO rank_history (puuid, queue_type, tier, rank, league_points)
             VALUES(?, ?, ?, ?, ?)""",
@@ -144,7 +146,7 @@ async def insert_rank_history(puuid, queue_type, tier, rank, league_points):
 
 async def get_rank_history(puuid, queue_type, hours):
     """Returns the player rank in a queue as of so many hours ago"""
-    async with aiosqlite.connect("hextech.db") as db:
+    async with aiosqlite.connect(HEXTECH_DB) as db:
         data = (puuid, queue_type, f"-{hours} hours")
         cursor = await db.execute(
             """SELECT tier, rank, league_points
@@ -164,7 +166,7 @@ async def get_rank_history(puuid, queue_type, hours):
 
 async def get_oldest_rank_history(puuid, queue_type):
     """Returns the oldest player rank in a queue"""
-    async with aiosqlite.connect("hextech.db") as db:
+    async with aiosqlite.connect(HEXTECH_DB) as db:
         data = (puuid, queue_type)
         cursor = await db.execute(
             """SELECT tier, rank, league_points
@@ -184,7 +186,7 @@ async def get_oldest_rank_history(puuid, queue_type):
 async def get_leaderboard_players(guild_id):
     """Get leaderboard players for a given guild"""
     data = (guild_id,)
-    async with aiosqlite.connect("hextech.db") as db:
+    async with aiosqlite.connect(HEXTECH_DB) as db:
         cursor = await db.execute(
             """
         SELECT game_name, tag_line, tier, rank, league_points, leaderboard_players.puuid
@@ -202,7 +204,7 @@ async def get_leaderboard_players(guild_id):
 
 async def get_distinct_leaderboard_players():
     """Returns all unique players on the leaderboard"""
-    async with aiosqlite.connect("hextech.db") as db:
+    async with aiosqlite.connect(HEXTECH_DB) as db:
         cursor = await db.execute(
             """SELECT DISTINCT puuid
             FROM leaderboard_players
@@ -213,7 +215,7 @@ async def get_distinct_leaderboard_players():
 
 async def insert_leaderboard_player(puuid, guild_id):
     data = (puuid, guild_id)
-    async with aiosqlite.connect("hextech.db") as db:
+    async with aiosqlite.connect(HEXTECH_DB) as db:
         cursor = await db.execute(
             """INSERT INTO leaderboard_players (puuid, guild_id)
             VALUES (?, ?)
@@ -227,7 +229,7 @@ async def insert_leaderboard_player(puuid, guild_id):
 
 
 async def delete_leaderboard_player(puuid, guild_id):
-    async with aiosqlite.connect("hextech.db") as db:
+    async with aiosqlite.connect(HEXTECH_DB) as db:
         data = (puuid, guild_id)
         cursor = await db.execute(
             """DELETE FROM leaderboard_players
@@ -242,7 +244,7 @@ async def delete_leaderboard_player(puuid, guild_id):
 
 async def insert_subscribed_channel(guild_id, channel_id):
     data = (guild_id, channel_id)
-    async with aiosqlite.connect("hextech.db") as db:
+    async with aiosqlite.connect(HEXTECH_DB) as db:
         cursor = await db.execute(
             """INSERT INTO subscribed_channels(guild_id, channel_id)
             VALUES(?, ?)
@@ -254,8 +256,8 @@ async def insert_subscribed_channel(guild_id, channel_id):
         return cursor.rowcount
 
 
-async def get_suscribed_channels():
-    async with aiosqlite.connect("hextech.db") as db:
+async def get_subscribed_channels():
+    async with aiosqlite.connect(HEXTECH_DB) as db:
         cursor = await db.execute(
             """
         SELECT guild_id, channel_id
