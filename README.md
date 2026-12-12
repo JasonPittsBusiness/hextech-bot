@@ -1,5 +1,7 @@
 # hextech-bot
 
+[![Tests](https://github.com/JasonPittsBusiness/hextech-bot/actions/workflows/python-app.yml/badge.svg)](https://github.com/JasonPittsBusiness/hextech-bot/actions/workflows/python-app.yml)
+
 Hextech bot is a discord bot that tracks statistics for League of Legends players.
 
 ## Prerequisites
@@ -12,7 +14,6 @@ Hextech bot is a discord bot that tracks statistics for League of Legends player
 - [Riot API key](https://developer.riotgames.com/docs/portal#_getting-started)
   - [Developer keys](https://developer.riotgames.com/docs/portal#_getting-started:~:text=DEVELOPMENT%20API%20KEYS) expire every 24 hours
   - [Personal keys](https://developer.riotgames.com/docs/portal#_getting-started:~:text=PERSONAL%20API%20KEYS) do not expire so this is recommended for the bot
-- Change the variables in the .env to your Discord bot token and Riot API key
 
 ## Installation
 
@@ -59,6 +60,8 @@ Run each command below in your terminal
    ```
 
 ### Windows
+
+Run each command below in PowerShell
 
 1. Open PowerShell.
 2. Make a folder for the bot and move into it:
@@ -109,7 +112,22 @@ For the full current list of commands run !help
 | `!leaderboard add Name#Tag`    | Add a player to the leaderboard.                                                      |
 | `!leaderboard remove Name#Tag` | Remove a player from the leaderboard.                                                 |
 | `!leaderboard subscribe`       | Subscribes the current channel to a daily leaderboard post at 11 AM and 11 PM central |
-| `help`                         | List all available commands for this bot                                              |
+| `!help`                        | List all available commands for this bot                                              |
+
+## Running tests
+
+The tests use pytest and run automatically with GitHub Actions on every push and pull request to main. To run them yourself, you need Python 3.15:
+
+```bash
+git clone https://github.com/JasonPittsBusiness/hextech-bot.git
+cd hextech-bot
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pytest
+```
+
+On Windows, activate the virtual environment with `.venv\Scripts\Activate.ps1` instead.
 
 ## Contributing
 
