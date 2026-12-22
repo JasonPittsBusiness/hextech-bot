@@ -111,7 +111,7 @@ For the full current list of commands run !help
 | `!leaderboard`                 | Show this server's leaderboard.                                                       |
 | `!leaderboard add Name#Tag`    | Add a player to the leaderboard.                                                      |
 | `!leaderboard remove Name#Tag` | Remove a player from the leaderboard.                                                 |
-| `!leaderboard subscribe`       | Subscribes the current channel to a daily leaderboard post at 11 AM and 11 PM central |
+| `!leaderboard subscribe`       | Subscribes the current channel to a daily leaderboard post at 11:55 PM Central          |
 | `!help`                        | List all available commands for this bot                                              |
 
 ## Running tests
