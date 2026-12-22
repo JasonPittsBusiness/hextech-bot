@@ -149,24 +149,21 @@ async def insert_rank_history(puuid, queue_type, tier, rank, league_points):
         await db.commit()
 
 
-async def get_rank_history(puuid, queue_type, hours):
-    """Returns the player rank in a queue as of so many hours ago"""
+async def get_rank_history(puuid, queue_type, start):
+    """Returns the player's first rank in a queue since the start time"""
     async with aiosqlite.connect(HEXTECH_DB) as db:
-        data = (puuid, queue_type, f"-{hours} hours")
+        data = (puuid, queue_type, start)
         cursor = await db.execute(
             """SELECT tier, rank, league_points
                     FROM rank_history
                     WHERE puuid = ?
                     AND queue_type = ?
-                    AND updated_at < datetime('now', ?)
-                    ORDER BY updated_at DESC
+                    AND updated_at >= ?
+                    ORDER BY updated_at ASC
                     LIMIT 1""",
             data,
         )
-        row = await cursor.fetchone()
-        if row is None:
-            return await get_oldest_rank_history(puuid, queue_type)
-        return row
+        return await cursor.fetchone()
 
 
 async def get_oldest_rank_history(puuid, queue_type):
@@ -186,6 +183,20 @@ async def get_oldest_rank_history(puuid, queue_type):
         if row is None:
             return None
         return row
+
+
+async def has_rank_history_since(puuid, queue_type, start):
+    async with aiosqlite.connect(HEXTECH_DB) as db:
+        cursor = await db.execute(
+            """SELECT 1
+            FROM rank_history
+            WHERE puuid = ?
+            AND queue_type = ?
+            AND updated_at >= ?
+            LIMIT 1""",
+            (puuid, queue_type, start),
+        )
+        return await cursor.fetchone() is not None
 
 
 async def get_leaderboard_players(guild_id):
