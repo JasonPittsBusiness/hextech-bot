@@ -51,6 +51,11 @@ async def init_db():
             PRIMARY KEY(guild_id, channel_id)
             )"""
         )
+        await db.execute(
+            """CREATE TABLE IF NOT EXISTS bot_version(
+                version TEXT,
+                    )"""
+        )
 
 
 async def get_player(game_name, tag_line):
@@ -264,6 +269,26 @@ async def get_subscribed_channels():
         FROM subscribed_channels"""
         )
         return await cursor.fetchall()
+
+
+async def set_bot_version(version):
+    async with aiosqlite.connect(HEXTECH_DB) as db:
+        await db.execute("DELETE FROM bot_version")
+        await db.execute(
+            """INSERT INTO bot_version (version)
+            VALUES (?)""",
+            (version,),
+        )
+        await db.commit()
+
+
+async def get_bot_version():
+    async with aiosqlite.connect(HEXTECH_DB) as db:
+        cursor = await db.execute("SELECT version FROM bot_version")
+        row = await cursor.fetchone()
+        if row is None:
+            return None
+        return row[0]
 
 
 if __name__ == "__main__":
