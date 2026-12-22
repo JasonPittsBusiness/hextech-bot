@@ -25,7 +25,10 @@ async def update_ranks(puuid, queue_type=riot_api.RIOT_QUEUES["solo"]):
                 rank["rank"],
                 rank["leaguePoints"],
             )
-        if old_rank_data != new_rank_data:
+        today = utils.period_start("day").strftime("%Y-%m-%d %H:%M:%S")
+        if old_rank_data != new_rank_data or not await database.has_rank_history_since(
+            puuid, rank["queueType"], today
+        ):
             await database.upsert_rank(
                 puuid,
                 rank["queueType"],

@@ -1,6 +1,10 @@
 import unicodedata
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 import riot_api
+
+CENTRAL_TZ = ZoneInfo("America/Chicago")
 
 
 def parse_riot_id(riot_id):
@@ -29,3 +33,13 @@ def parse_changelog(text):
     if version is None:
         return None
     return version, "\n".join(notes).strip()
+
+
+def period_start(period):
+    """Returns the UTC time when the current Central day, week (Sunday), or month began"""
+    start = datetime.now(CENTRAL_TZ).replace(hour=0, minute=0, second=0, microsecond=0)
+    if period == "week":
+        start -= timedelta(days=(start.weekday() + 1) % 7)
+    elif period == "month":
+        start = start.replace(day=1)
+    return start.astimezone(timezone.utc)

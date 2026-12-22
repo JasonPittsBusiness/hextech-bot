@@ -12,10 +12,7 @@ from cogs import rank
 logger = logging.getLogger(__name__)
 
 CENTRAL_TZ = ZoneInfo("America/Chicago")
-POST_TIME = [
-    datetime.time(hour=11, tzinfo=CENTRAL_TZ),
-    datetime.time(hour=23, tzinfo=CENTRAL_TZ),
-]
+POST_TIME = datetime.time(hour=23, minute=55, tzinfo=CENTRAL_TZ)
 
 TIER_ORDER = [
     "IRON",
@@ -42,7 +39,12 @@ LP_PER_TIER = 400
 
 LP_PER_RANK = 100
 
-CALENDAR = {"1 day": 24, "7 days": 168, "30 days": 720, "all time": 1000000}
+CALENDAR = {
+    "today": "day",
+    "this week": "week",
+    "this month": "month",
+    "all time": None,
+}
 
 
 def _rank_sorter(player_rank):
@@ -91,9 +93,15 @@ async def _build_leaderboard(guild_id):
         queue_type = riot_api.RIOT_QUEUES["solo"]
         for c in CALENDAR:
             changes_in_rank = []
-            previous_rank_value = await database.get_rank_history(
-                player[5], queue_type, CALENDAR[c]
-            )
+            if CALENDAR[c] is None:
+                previous_rank_value = await database.get_oldest_rank_history(
+                    player[5], queue_type
+                )
+            else:
+                start = utils.period_start(CALENDAR[c]).strftime("%Y-%m-%d %H:%M:%S")
+                previous_rank_value = await database.get_rank_history(
+                    player[5], queue_type, start
+                )
             if previous_rank_value is None:
                 player_change_in_rank = 0
             else:
@@ -113,8 +121,8 @@ async def _build_leaderboard(guild_id):
     header_width = len(
         f"{'':{place_width + 1}} {'':{name_width}} {'':{TIER_WIDTH}} {'':{RANK_WIDTH}} {'':{LP_WIDTH}} LP"
     )
-    # TODO loop to create header
-    header = f"```\n{leaderboard_title:<{header_width}} {'1 day':>{len('1 day')}} {'7 days':>{len('7 days')}} {'30 days':>{len('30 days')}} {'all time':>{len('all time')}}\n{leaderboard_content}\n```"
+    column_labels = " ".join(CALENDAR)
+    header = f"```\n{leaderboard_title:<{header_width}} {column_labels}\n{leaderboard_content}\n```"
     return header
 
 
